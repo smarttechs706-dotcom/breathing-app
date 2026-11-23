@@ -205,7 +205,7 @@ export default function PlayerScreen() {
             colors={[colors.primary, colors.tertiary]}
             style={styles.headline}
           >
-            Breathease
+            Relief
           </GradientText>
           <Pressable
             onPress={() => router.push('/settings')}

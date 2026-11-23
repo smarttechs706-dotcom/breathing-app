@@ -55,7 +55,7 @@ export function showDeleted(onOk: () => void, note?: string): void {
 export type DeleteResult = 'deleted' | 'failed' | 'reminder-not-cancelled';
 
 export const DELETE_REMINDER_NOT_CANCELLED =
-  "We couldn't turn off your daily reminder. You can turn off Breathease notifications in your phone's settings.";
+  "We couldn't turn off your daily reminder. You can turn off Relief notifications in your phone's settings.";
 
 /**
  * Deletes the signed-in account on the server, and ONLY if that succeeded

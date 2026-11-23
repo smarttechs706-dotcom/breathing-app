@@ -18,6 +18,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { friendlyError } from '../src/api/apiErrors';
+import { Wordmark, WORDMARK_SPACE_BELOW, WORDMARK_TOP, wordmarkHeight } from '../src/components/Wordmark';
 import { fetchSessions, postCheckin } from '../src/api/client';
 import { useAuth } from '../src/auth/AuthProvider';
 import { useSingleFlight } from '../src/auth/useSingleFlight';
@@ -44,6 +45,7 @@ import { useSessionVoice } from '../src/features/session/audio/useSessionVoice';
 import { rememberLastPattern } from '../src/features/session/lastPatternStore';
 import { MoodGlyph, MoodScale } from '../src/features/session/MoodScale';
 import { BackdropSpacer, PhaseTransition, SessionBackdrop } from '../src/features/session/SessionBackdrop';
+import { TOP_BAR_HEIGHT } from '../src/features/session/sessionModel';
 import { useActiveSession } from '../src/state/ActiveSessionContext';
 import { colors, radii, spacing, typography } from '../src/theme/tokens';
 import type { Session } from '../src/types/models';
@@ -104,6 +106,14 @@ function formatTime(totalSec: number) {
 // same reasoning as insights.tsx's own module-level TopBar component.
 // Takes its press handlers as props (rather than reading them from module
 // scope) since they close over this screen's own `phase`/`session` state.
+// Every phase (and the loading/error states) shows the Relief wordmark
+// between the two buttons: its top WORDMARK_TOP below the status bar (the same
+// place as on Home), centred. The buttons keep their old row (TOP_BAR_HEIGHT);
+// the bar is TOP_BAR_WORDMARK_EXTRA taller to give the mark clear space, and
+// BackdropSpacer gives that height back, so the content below does not move.
+const TOP_BAR_WITH_WORDMARK = WORDMARK_TOP + wordmarkHeight() + WORDMARK_SPACE_BELOW;
+const TOP_BAR_WORDMARK_EXTRA = Math.max(0, TOP_BAR_WITH_WORDMARK - TOP_BAR_HEIGHT);
+
 function TopBar({
   onExitPress,
   onSettingsPress,
@@ -112,26 +122,30 @@ function TopBar({
   onSettingsPress: () => void;
 }) {
   return (
-    <View style={styles.topBar}>
-      <Pressable
-        onPress={onExitPress}
-        hitSlop={12}
-        style={styles.topBarButton}
-        accessibilityRole="button"
-        accessibilityLabel="Close session"
-      >
-        <MaterialIcons name="close" size={24} color="#ffffff" />
-      </Pressable>
-      <Text style={styles.topBarTitle}>Breathease</Text>
-      <Pressable
-        onPress={onSettingsPress}
-        hitSlop={12}
-        style={styles.topBarButton}
-        accessibilityRole="button"
-        accessibilityLabel="Settings"
-      >
-        <MaterialIcons name="settings" size={24} color="#ffffff" />
-      </Pressable>
+    <View style={styles.topBarWithWordmark}>
+      <View style={styles.topBarWordmark} pointerEvents="none">
+        <Wordmark />
+      </View>
+      <View style={styles.topBar}>
+        <Pressable
+          onPress={onExitPress}
+          hitSlop={12}
+          style={styles.topBarButton}
+          accessibilityRole="button"
+          accessibilityLabel="Close session"
+        >
+          <MaterialIcons name="close" size={24} color="#ffffff" />
+        </Pressable>
+        <Pressable
+          onPress={onSettingsPress}
+          hitSlop={12}
+          style={styles.topBarButton}
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+        >
+          <MaterialIcons name="settings" size={24} color="#ffffff" />
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -685,7 +699,7 @@ export default function SessionPlayerScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <BackdropSpacer />
+          <BackdropSpacer reduceBy={TOP_BAR_WORDMARK_EXTRA} />
           <PhaseTransition progress={transitionAnim} style={styles.phaseContainer}>
             {phase === 'pre-mood' && (
               <View style={styles.panel}>
@@ -886,17 +900,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.marginMobile,
-    height: 64,
+    height: TOP_BAR_HEIGHT,
+  },
+  topBarWithWordmark: {
+    height: Math.max(TOP_BAR_HEIGHT, TOP_BAR_WITH_WORDMARK),
+  },
+  topBarWordmark: {
+    position: 'absolute',
+    top: WORDMARK_TOP,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
   },
   topBarButton: {
     padding: spacing.base,
-  },
-  // Plain white over the paintings (the scrim in SessionBackdrop sits behind it).
-  topBarTitle: {
-    ...typography.headlineLgMobile,
-    fontSize: 20,
-    lineHeight: 28,
-    color: '#ffffff',
   },
   scrollContent: {
     flexGrow: 1,

@@ -121,10 +121,13 @@ export function SessionBackdrop({ sessionId, phase }: { sessionId: string | null
 
 // Empty space at the top of the player's scroll content. Its height is
 // unchanged from when a painting sat there, so the content does not move.
-export function BackdropSpacer() {
+// `reduceBy`: dp the top bar has grown (the wordmark, the same in every
+// phase), taken out of the spacer so the content moves only when the spacer is
+// too short, and then by the same amount in every phase.
+export function BackdropSpacer({ reduceBy = 0 }: { reduceBy?: number }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  return <View style={{ height: contentSpacer(width, insets.top) }} />;
+  return <View style={{ height: Math.max(0, contentSpacer(width, insets.top) - reduceBy) }} />;
 }
 
 // The player's phase transition: fade + a slight scale-up, or fade only when

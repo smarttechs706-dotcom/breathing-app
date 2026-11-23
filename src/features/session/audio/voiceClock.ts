@@ -53,7 +53,7 @@ export function externalChange(s: {
 
 // What the notification and lock screen show: the session's title and the
 // app's name. No artwork (none passed), and play/pause only (no seeking).
-export const LOCK_SCREEN_ARTIST = 'Breathease';
+export const LOCK_SCREEN_ARTIST = 'Relief';
 export const LOCK_SCREEN_OPTIONS = { showSeekForward: false, showSeekBackward: false } as const;
 
 export function lockScreenMetadata(sessionTitle: string | null | undefined): { title: string; artist: string } {

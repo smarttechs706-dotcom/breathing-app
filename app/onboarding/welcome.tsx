@@ -3,17 +3,19 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Wordmark } from '../../src/components/Wordmark';
 import { text } from '../../src/features/home/styles';
 import { onboardingLayout } from '../../src/features/onboarding/layout';
 import { BACKDROP_BOTTOM, MIST_BACKGROUND, ScreenBackdrop } from '../../src/features/profile/ScreenBackdrop';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 import { setOnboardingComplete } from '../../src/utils/onboarding';
 
-// Screen 1/3. Same look as the sign-in screens: the mist backdrop, a white
-// headline, the "Breathease" wordmark in the top bar and the shared primary
-// button style (inversePrimary to onPrimaryFixedVariant, white sentence-case
-// label, >=6.47:1 per AUDIT-2.md). No panels or glow circles. The orb is gone;
-// the Home horizon band video takes its place in a later step.
+// Screen 1/3. Same look as the sign-in screens: the mist backdrop and the
+// shared primary button style (inversePrimary to onPrimaryFixedVariant, white
+// sentence-case label, >=6.47:1 per AUDIT-2.md). No panels or glow circles.
+// The Relief wordmark image sits above one sentence (16 / 24, white), and the
+// pair is centred as a block between the top bar and the Next button; the
+// sentence is the screen reader's heading. Only Skip stays in the top bar.
 async function skipToSignUp() {
   await setOnboardingComplete();
   router.replace('/signup');
@@ -26,20 +28,16 @@ export default function WelcomeScreen() {
 
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
-          <Text style={styles.wordmark}>Breathease</Text>
           <Pressable onPress={skipToSignUp} hitSlop={8}>
             <Text style={styles.skipText}>Skip</Text>
           </Pressable>
         </View>
 
-        <View style={onboardingLayout.body}>
-          <View style={styles.textArea}>
-            <Text style={styles.headline} accessibilityRole="header">
-              Breathe. Reset. Carry on.
-            </Text>
-            <Text style={styles.body}>
-              Built for busy workdays, with short guided breathing sessions you
-              can fit in before your next call.
+        <View style={[onboardingLayout.body, styles.centredBody]}>
+          <View style={styles.brandBlock}>
+            <Wordmark />
+            <Text style={styles.sentence} accessibilityRole="header" maxFontSizeMultiplier={1.6}>
+              Guided breathing to calm your mind in minutes.
             </Text>
           </View>
         </View>
@@ -77,36 +75,34 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     paddingHorizontal: spacing.marginMobile,
     height: 56,
-  },
-  wordmark: {
-    ...typography.headlineLgMobile,
-    fontSize: 18,
-    lineHeight: 24,
-    color: 'rgba(255,255,255,0.8)',
   },
   skipText: {
     ...text.link,
     color: colors.onSurfaceVariant,
   },
-  textArea: {
-    alignItems: 'center',
-    gap: spacing.base * 1.5,
+  // Centres the wordmark + sentence between the top bar and the footer. The
+  // extra bottom padding lifts the block a little above the true middle, so
+  // it reads as centred (the top bar above is lighter than the button below).
+  centredBody: {
+    justifyContent: 'center',
+    paddingTop: spacing.base * 2,
+    paddingBottom: spacing.base * 7,
   },
-  headline: {
-    ...text.name,
+  brandBlock: {
+    alignItems: 'center',
+    gap: spacing.base * 3,
+  },
+  // 16 / 24 white. Narrow enough to break into two even lines.
+  sentence: {
+    ...text.body,
+    fontSize: 16,
+    lineHeight: 24,
     color: '#ffffff',
     textAlign: 'center',
-  },
-  body: {
-    ...text.body,
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.onSurfaceVariant,
-    textAlign: 'center',
-    maxWidth: 320,
+    maxWidth: 280,
   },
   nextButton: {
     width: '100%',

@@ -52,7 +52,6 @@ export default function HowItWorksScreen() {
 
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <View style={styles.topBar}>
-          <Text style={styles.wordmark}>Breathease</Text>
           <Pressable onPress={skipToSignUp} hitSlop={8} style={styles.skipButton}>
             <Text style={styles.skipText}>Skip</Text>
           </Pressable>
@@ -118,18 +117,13 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
+  // Skip only, at the right. Same 56 dp height, so nothing below moves.
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     paddingHorizontal: spacing.marginMobile,
     height: 56,
-  },
-  wordmark: {
-    ...typography.headlineLgMobile,
-    fontSize: 18,
-    lineHeight: 24,
-    color: 'rgba(255,255,255,0.8)',
   },
   skipButton: {
     flexDirection: 'row',

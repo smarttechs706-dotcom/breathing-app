@@ -70,10 +70,11 @@ const MUST = {
 // picker wiring stay as they were.
 Object.assign(MUST, {
   'app/onboarding/welcome.tsx': [
-    // Headline copy (2026-11-16); the line under it is unchanged.
-    '<Text style={styles.headline} accessibilityRole="header">',
-    'Breathe. Reset. Carry on.',
-    'Built for busy workdays, with short guided breathing sessions you',
+    // Relief rename (2026-11-23): the wordmark image above one sentence, which
+    // is the screen reader's heading. No subheading.
+    '<Wordmark />',
+    '<Text style={styles.sentence} accessibilityRole="header" maxFontSizeMultiplier={1.6}>',
+    'Guided breathing to calm your mind in minutes.',
     'await setOnboardingComplete();',
     "router.replace('/signup');",
     '<Pressable onPress={skipToSignUp} hitSlop={8}>',
@@ -125,10 +126,14 @@ test('AuthScreen: mist backdrop, no card or panel, no flower logo or corner glow
   assert.ok(!/local-florist|backgroundGlow|GradientText/.test(src));
 });
 
-test('AuthScreen: "Breathease" wordmark only when there is no back arrow; tighter spacing', () => {
+test('AuthScreen: no app name in the top bar (only the back arrow, or nothing); same 56 dp bar; the title is the heading', () => {
   const src = read('src/components/auth/AuthScreen.tsx');
-  assert.ok(/\{backTo \? \([\s\S]*?\) : \([\s\S]*?Breathease[\s\S]*?\)\}/.test(src), 'wordmark in the no-backTo branch');
-  assert.ok(src.includes("color: 'rgba(255,255,255,0.8)'"));
+  const bar = src.slice(src.indexOf('<View style={styles.topBar}>'), src.indexOf('<ScrollView'));
+  assert.ok(/\{backTo \? \([\s\S]*?accessibilityLabel="Go back"[\s\S]*?\) : null\}/.test(bar), 'back arrow or nothing');
+  assert.ok(!/Relief|Breathease|<Text|<Wordmark|styles\.wordmark/.test(bar), 'no name, text or wordmark in the top bar');
+  assert.ok(!/\n  wordmark: \{|relief-wordmark/.test(src), 'no leftover wordmark style or image');
+  assert.ok(/topBar: \{\s*flexDirection: 'row',\s*alignItems: 'center',\s*justifyContent: 'center',\s*paddingHorizontal: spacing\.gutter,\s*height: 56,\s*\}/.test(src), 'bar height and spacing unchanged');
+  assert.ok(/<Text style=\{styles\.title\} accessibilityRole="header">\s*\{title\}/.test(src), 'every screen keeps its title as the heading');
   assert.ok(src.includes('gap: spacing.base * 3,'));
   // No new prop: the screens are unchanged.
   assert.ok(!/brand|wordmark\?:/.test(src.slice(src.indexOf('interface AuthScreenProps'), src.indexOf('export function AuthScreen'))));
@@ -163,8 +168,27 @@ test('build-habit body copy: the "Not a bedtime ritual" sentence is gone', () =>
   assert.ok(/<Text style=\{styles\.body\}>\s*We'll remind you at the moments you actually need it\.\s*<\/Text>/.test(src));
 });
 
-test('onboarding headlines use text.name as is (24 / 36); the body keeps its 15 / 22', () => {
+test('welcome: one sentence at 16 / 24 white under the wordmark, centred as a block', () => {
+  const src = read('app/onboarding/welcome.tsx');
+  assert.ok(/sentence: \{\s*\.\.\.text\.body,\s*fontSize: 16,\s*lineHeight: 24,\s*color: '#ffffff',/.test(src));
+  assert.ok(/<Wordmark \/>\s*<Text style=\{styles\.sentence\}/.test(src), 'wordmark directly above the sentence');
+  assert.ok(!/styles\.headline|styles\.body\b|Breathe\. Reset\./.test(src), 'no headline or subheading');
+  assert.ok(/centredBody: \{\s*justifyContent: 'center',/.test(src));
+});
+
+test('onboarding top bars: no app name, only Skip at the right, same 56 dp height', () => {
   for (const f of ['app/onboarding/welcome.tsx', 'app/onboarding/how-it-works.tsx', 'app/onboarding/build-habit.tsx']) {
+    const src = read(f);
+    const bar = src.slice(src.indexOf('<View style={styles.topBar}>'), src.indexOf('</View>', src.indexOf('<View style={styles.topBar}>')));
+    assert.ok(!/Relief|Breathease|styles\.wordmark|<Wordmark/.test(bar), `${f}: no name in the top bar`);
+    assert.ok(bar.includes('>Skip</Text>'), `${f}: Skip stays`);
+    assert.ok(!/\n  wordmark: \{/.test(src), `${f}: no leftover wordmark style`);
+    assert.ok(/topBar: \{\s*flexDirection: 'row',\s*alignItems: 'center',\s*justifyContent: 'flex-end',\s*paddingHorizontal: spacing\.marginMobile,\s*height: 56,\s*\}/.test(src), `${f}: bar unchanged apart from alignment`);
+  }
+});
+
+test('onboarding headlines use text.name as is (24 / 36); the body keeps its 15 / 22', () => {
+  for (const f of ['app/onboarding/how-it-works.tsx', 'app/onboarding/build-habit.tsx']) {
     const src = read(f);
     const headline = src.slice(src.indexOf('  headline: {'), src.indexOf('},', src.indexOf('  headline: {')));
     assert.ok(headline.includes('...text.name,'), f);
@@ -183,7 +207,7 @@ test('onboarding layout: one shared body and footer, so the headline block and t
   const welcome = read('app/onboarding/welcome.tsx');
   const how = read('app/onboarding/how-it-works.tsx');
   const habit = read('app/onboarding/build-habit.tsx');
-  assert.ok(welcome.includes('<View style={onboardingLayout.body}>'));
+  assert.ok(welcome.includes('<View style={[onboardingLayout.body, styles.centredBody]}>'));
   assert.ok(how.includes('contentContainerStyle={onboardingLayout.body}'));
   assert.ok(habit.includes('contentContainerStyle={onboardingLayout.body}'));
   for (const [f, src] of [['welcome', welcome], ['how-it-works', how], ['build-habit', habit]]) {

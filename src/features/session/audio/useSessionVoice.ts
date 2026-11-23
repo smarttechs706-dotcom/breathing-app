@@ -22,7 +22,7 @@ import { planVoice } from './voiceSync';
 //   Voice guidance is on and clips exist.
 // - At Begin, if the track is ready: the audio mode is set (doNotMix, playing
 //   in the background and on silent), the notification and lock screen
-//   controls appear (session title, "Breathease", no artwork, no seeking), the
+//   controls appear (session title, "Relief", no artwork, no seeking), the
 //   track starts at the session clock's position, and from then on the
 //   player's position is the session's one clock (`driving`). Screen-off and
 //   background time count, because they are observed through the player.

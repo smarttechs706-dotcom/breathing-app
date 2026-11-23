@@ -5401,3 +5401,47 @@ Open items (voice):
   silent mode; the session must set doNotMix and background play when it
   starts playing, and Home must not set its mode again while a session
   plays. Add tests for both when the player hook lands.
+
+## Relief rename: wordmark image and plain-text name (2026-11-23, branch feat/voice-guidance)
+
+The app's visible name is now "Relief". The wordmark is an IMAGE (no font):
+- `assets/images/relief-wordmark.png` (541 x 247, white on transparent) is the
+  app's only wordmark file. Cut from `assets/design-reference/relief.png`
+  (200 x 200): flat blue removed, pure white, trimmed; stroke weight kept as
+  drawn (ink area within 1.6% of the source). The source letters are only
+  ~131 px wide, so at 88 dp the phone upscales ~1.85x: clean edges, slightly
+  soft fine detail. A larger export (1000 px+ or SVG) would fix that.
+- `src/components/Wordmark.tsx`: the one component. `WORDMARK_WIDTH = 88` (dp)
+  is the single size number (88 x 40 dp, ~15% narrower than the Calm
+  reference `assets/design-reference/calm-home.png`). Label "Relief"; header
+  role only on Home. Shared top position: 16 dp below the status bar, 24 dp
+  clear space below. No fade-in, fixed box, so no layout shift.
+- Where it appears: Home (top, centred), Welcome (centred block above "Guided
+  breathing to calm your mind in minutes.", 16/24 white, the screen-reader
+  heading, text scaling capped at 1.6x), and the session player's top bar in
+  every phase (choose-your-mood, active, Session Complete, loading/error),
+  between Close and Settings. The bar grew 16 dp; `BackdropSpacer reduceBy`
+  gives it back in every phase so the content does not move.
+- No name at the top of any other screen: onboarding top bars (How it works,
+  Build a habit) and AuthScreen (Log in, reset password, link and offline
+  screens) show only Skip / the back arrow, bars kept at 56 dp; each screen's
+  own title stays its heading.
+- Plain text "Relief" elsewhere: Player tab heading (kept as is, gradient),
+  lock-screen title, reminder notification, battery help text, delete-data
+  message. Storage keys (`breathease-auth` etc.) unchanged on purpose
+  (renaming them would sign everyone out).
+- Not changed yet (later steps that need new EAS builds): app.json name
+  ("Breathease"), the dev app name "Breathease Dev", the icons, the API repo
+  (privacy page). Until app.json changes, Android settings still list the app
+  as "Breathease" while the battery help text says "Relief".
+- Tests: `tests/brand/wordmark.test.cjs` (one wordmark file, one size
+  constant, used on Home/Welcome/session top bar only, no "Breathease" in app
+  code, no Leckerli); onboarding/AuthScreen top-bar tests in
+  `tests/auth-screens/authScreens.test.cjs`. All 481 tests pass, test:auth
+  148, typecheck clean, check:auth passed.
+- Phone check (dev build, Metro): Welcome and Log in viewed by the owner on
+  the phone. No screenshots taken this round; Home and the session phases
+  with the 88 dp mark not yet viewed on the phone.
+
+Next: view Home and the session phases on the phone; then the app.json name,
+icons and API privacy page in the next build round.

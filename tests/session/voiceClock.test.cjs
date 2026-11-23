@@ -62,11 +62,11 @@ test('outside the app: notification or lock screen pause and play, calls, other 
   assert.equal(vc.externalChange({ ...base, wanted: true, playing: false, loaded: false }), null);
 });
 
-test('lock screen and notification: session title and "Breathease", no artwork, no seek buttons', () => {
-  assert.deepEqual(vc.lockScreenMetadata('Box Breathing'), { title: 'Box Breathing', artist: 'Breathease' });
-  assert.deepEqual(vc.lockScreenMetadata('Your pattern'), { title: 'Your pattern', artist: 'Breathease' });
-  assert.deepEqual(vc.lockScreenMetadata('  '), { title: 'Breathease', artist: 'Breathease' });
-  assert.deepEqual(vc.lockScreenMetadata(null), { title: 'Breathease', artist: 'Breathease' });
+test('lock screen and notification: session title and "Relief", no artwork, no seek buttons', () => {
+  assert.deepEqual(vc.lockScreenMetadata('Box Breathing'), { title: 'Box Breathing', artist: 'Relief' });
+  assert.deepEqual(vc.lockScreenMetadata('Your pattern'), { title: 'Your pattern', artist: 'Relief' });
+  assert.deepEqual(vc.lockScreenMetadata('  '), { title: 'Relief', artist: 'Relief' });
+  assert.deepEqual(vc.lockScreenMetadata(null), { title: 'Relief', artist: 'Relief' });
   for (const t of ['Box Breathing', null]) {
     const m = vc.lockScreenMetadata(t);
     assert.deepEqual(Object.keys(m).sort(), ['artist', 'title'], 'no artworkUrl, no album');

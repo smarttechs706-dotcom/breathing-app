@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { friendlyError } from '../../api/apiErrors';
+import { Wordmark, WORDMARK_SPACE_BELOW, WORDMARK_TOP } from '../../components/Wordmark';
 import { fetchInsights, fetchSessions, type InsightsResponse } from '../../api/client';
 import { accountFirstName, homeGreeting } from '../../auth/accountName';
 import { useAuth } from '../../auth/AuthProvider';
@@ -191,6 +192,10 @@ export function HomeScreen({ tabBarHeight }: { tabBarHeight?: number }) {
         >
           <HomeHero height={heroH} />
           <View onLayout={onHeaderLayout}>
+            {/* Static (no fade or slide), so the top of the screen never moves. */}
+            <View style={styles.wordmarkSlot}>
+              <Wordmark isScreenTitle />
+            </View>
             <FadeIn>
               <GreetingRow hour={hour} displayName={displayName} />
             </FadeIn>
@@ -230,6 +235,14 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+  },
+  // The Relief wordmark, centred, its top WORDMARK_TOP below the status bar.
+  // The greeting row adds its own spacing.base on top, so the clear space
+  // under the mark totals WORDMARK_SPACE_BELOW.
+  wordmarkSlot: {
+    alignItems: 'center',
+    paddingTop: WORDMARK_TOP,
+    paddingBottom: WORDMARK_SPACE_BELOW - spacing.base,
   },
   content: {
     flexGrow: 1,
