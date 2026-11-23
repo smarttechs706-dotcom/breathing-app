@@ -5457,10 +5457,14 @@ icons and API privacy page in the next build round.
   adaptive background colour #0B2A9B. The Expo template
   android-icon-background.png is deleted and no longer referenced (an image
   there would hide the colour).
-- Notification icon: tried (the R from the logo, 96 x 96 white, tinted
-  #0B2A9B via the expo-notifications icon/color options) and removed
-  2026-11-23. expo-notifications is back to its plain entry with no options;
-  the app icon is the only logo there.
+- Notification icon: the R version was tried and removed, then restored
+  2026-11-23 as the FULL wordmark after the preview build showed a plain
+  white shape on the Xiaomi phone (no custom icon set).
+  assets/images/notification-icon.png: 96 x 96, white on transparent, the
+  wordmark 88 x 40 centred, strokes thickened by about 1 px (this icon only;
+  the in-app wordmark is unchanged); expo-notifications options icon + color
+  #0B2A9B (also used by the local daily reminder). Small at 24 dp but
+  readable on a 3x screen. Needs a new build to show.
 - Splash: no splash config; splash-icon.png and favicon.png are still Expo
   template files, unused on Android.
 - Pending: a new preview build to see the name and icons on the phone (the

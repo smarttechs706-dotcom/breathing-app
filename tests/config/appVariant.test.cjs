@@ -65,3 +65,12 @@ test('icons: the Relief wordmark set, flat blue adaptive background (no backgrou
   assert.deepEqual(size('assets/android-icon-foreground.png'), [1024, 1024, 6], 'RGBA');
   assert.deepEqual(size('assets/android-icon-monochrome.png'), [1024, 1024, 6], 'RGBA');
 });
+
+test('notification icon: the full Relief wordmark, 96 x 96 white on transparent, tinted #0B2A9B', () => {
+  const { expo } = JSON.parse(read('app.json'));
+  const entry = expo.plugins.find((p) => (Array.isArray(p) ? p[0] : p) === 'expo-notifications');
+  assert.ok(Array.isArray(entry), 'expo-notifications has options');
+  assert.deepEqual(entry[1], { icon: './assets/images/notification-icon.png', color: '#0B2A9B' });
+  const png = fs.readFileSync(path.join(repo, 'assets/images/notification-icon.png'));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), png[25]], [96, 96, 6], '96 x 96 RGBA (with transparency)');
+});
