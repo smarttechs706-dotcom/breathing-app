@@ -182,8 +182,8 @@ export async function applyReminderSchedule(
     // nothing has been cancelled, so a working reminder is never lost.
     const newId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Time to breathe',
-        body: 'Take a mindful pause with Relief.',
+        title: 'Relief',
+        body: "A few slow breaths, whenever you're ready.",
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DAILY,
