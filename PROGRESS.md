@@ -5445,3 +5445,24 @@ The app's visible name is now "Relief". The wordmark is an IMAGE (no font):
 
 Next: view Home and the session phases on the phone; then the app.json name,
 icons and API privacy page in the next build round.
+
+## Rename to Relief in the app config, new icons, notification icon (2026-11-23, branch feat/voice-guidance)
+
+- Name: app.json "Relief", app.config.ts dev variant "Relief Dev". Package,
+  schemes, slug, EAS projectId and storage keys unchanged (pinned in
+  tests/config/appVariant.test.cjs).
+- Icons from assets/images/relief-wordmark.png: icon.png 1024 (wordmark 64%
+  wide on #0B2A9B); Android adaptive foreground and monochrome 1024,
+  transparent, wordmark 44% of the canvas (inside the 66 dp safe zone);
+  adaptive background colour #0B2A9B. The Expo template
+  android-icon-background.png is deleted and no longer referenced (an image
+  there would hide the colour).
+- Notification icon: assets/images/notification-icon.png, the R from the
+  logo, 96 x 96 white on transparent, via the expo-notifications plugin
+  options icon + color #0B2A9B (also used by the local daily reminder).
+- Splash: no splash config; splash-icon.png and favicon.png are still Expo
+  template files, unused on Android.
+- Pending: a new preview build to see the name and icons on the phone (the
+  installed dev and preview apps still show "Breathease" and the old icon).
+  API repo: privacy and callback pages renamed on branch chore/rename-relief,
+  not yet committed or deployed.

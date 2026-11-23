@@ -18,7 +18,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   if (!IS_DEV) return config as ExpoConfig;
   return {
     ...config,
-    name: 'Breathease Dev',
+    name: 'Relief Dev',
     slug: config.slug as string,
     scheme: 'breathingapp-dev',
     android: {
