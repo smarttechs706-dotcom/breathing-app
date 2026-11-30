@@ -81,9 +81,10 @@ test('the value read back always equals the value shown, and re-centring keeps i
 });
 
 test('hour and minute wheels loop; AM/PM does not; fade and scale run on the native driver', () => {
-  const hourBlock = src.slice(src.indexOf('key={`hour-${openToken}`}'), src.indexOf('key={`minute-${openToken}`}'));
-  const minuteBlock = src.slice(src.indexOf('key={`minute-${openToken}`}'), src.indexOf('key={`period-${openToken}`}'));
-  const periodBlock = src.slice(src.indexOf('key={`period-${openToken}`}'), src.indexOf('</View>', src.indexOf('key={`period-${openToken}`}')));
+  const hourBlock = src.slice(src.indexOf('key={`hour-${wheelKey}`}'), src.indexOf('key={`minute-${wheelKey}`}'));
+  const minuteBlock = src.slice(src.indexOf('key={`minute-${wheelKey}`}'), src.indexOf('key={`period-${wheelKey}`}'));
+  const periodBlock = src.slice(src.indexOf('key={`period-${wheelKey}`}'), src.indexOf('</View>', src.indexOf('key={`period-${wheelKey}`}')));
+  assert.ok([hourBlock, minuteBlock, periodBlock].every((b) => b.length > 0), 'all three wheels found');
   assert.ok(/\bloop\b/.test(hourBlock), 'hour wheel loops');
   assert.ok(/\bloop\b/.test(minuteBlock), 'minute wheel loops');
   assert.ok(!/\bloop\b/.test(periodBlock), 'AM/PM does not loop');

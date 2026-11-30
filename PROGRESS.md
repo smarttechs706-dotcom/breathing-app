@@ -5470,7 +5470,7 @@ icons and API privacy page in the next build round.
 - Pending: a new preview build to see the name and icons on the phone (the
   installed dev and preview apps still show "Breathease" and the old icon).
   API repo: privacy and callback pages renamed on branch chore/rename-relief,
-  not yet committed or deployed.
+  committed (ee1aaa3) and merged to master; live.
 
 ## Rotating daily reminder: 30-day batch of one-off notifications (2026-11-30, branch feat/voice-guidance)
 
@@ -5510,3 +5510,30 @@ icons and API privacy page in the next build round.
   reminder off, the three failure paths); reminderText.test.cjs updated.
 - Next: on-device check on the dev build (enable, change time, background /
   foreground, see 30 pending and a different text next day). Not committed.
+
+## Time picker: one wheel build per open, Confirm ignores taps while saving (2026-11-30, branch feat/voice-guidance)
+
+- src/components/TimePickerModal.tsx: the useLayoutEffect that bumped
+  openToken on every open is gone. It built the 362 rows (180 hour, 180
+  minute, 2 AM/PM, about 724 native animated values) and then threw them away
+  and built them again before the first frame. Now an open count is updated
+  during render (nextOpenState in wheelLoop.ts, React's "adjust state when a
+  prop changes" pattern), so each open builds the wheels once. Keys are
+  `<wheel>-<opens>-<initialHour>-<initialMinute>`: fresh build at the saved
+  time on every open (also a quick reopen during the iOS/web close fade) and
+  when the saved time changes while open. WheelColumnInner, the row count,
+  to12Hour/to24Hour/handleConfirm are unchanged (byte-for-byte test against
+  fc02f32).
+- New optional prop `saving`: Confirm is disabled and busy (screen readers)
+  while saving. Nothing visible changes: it always reads "Confirm", same pill,
+  no spinner or dimming (a "Saving…" label was tried and removed at the
+  user's request). Onboarding does not pass it, so it is unchanged there.
+- app/reminder.tsx: savingRef + saving state. A second Confirm tap is ignored
+  while applyReminderSchedule runs; the flag clears in finally. Cancel,
+  Android Back and a tap outside (all onCancel) are ignored while saving. The
+  new time is still shown and saved only after ok. reminders.ts unchanged.
+- Tests: tests/reminder/pickerOpen.test.cjs (open count transitions, no
+  effect bump, keys carry the saved time, wheel code unchanged, label always
+  "Confirm" and the guards, ok-before-save order); timePicker.test.cjs keys
+  updated.
+- Next: on-device check, then commit after approval.

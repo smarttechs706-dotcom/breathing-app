@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -56,6 +56,11 @@ export default function ReminderScreen() {
   const [reminderSettings, setReminderSettings] = useState<ReminderSettings>(LOADING_SETTINGS);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [permissionError, setPermissionError] = useState<string | null>(null);
+  // True while Confirm is scheduling the reminders. The ref shuts out a second
+  // tap at once (state would still read false until the next render); the
+  // state disables Confirm. Nothing visible changes on the button.
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     getReminderSettings().then(setReminderSettings);
@@ -95,17 +100,32 @@ export default function ReminderScreen() {
   }
 
   async function handleConfirmTime(hour: number, minute: number) {
-    const next: ReminderSettings = { enabled: true, hour, minute };
-    const result = await applyReminderSchedule(next);
-    setPickerVisible(false);
-    if (!result.ok) {
-      // Nothing was saved, so the card keeps showing what is really scheduled.
-      setPermissionError(REMINDER_SCHEDULE_ERROR);
-      return;
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      const next: ReminderSettings = { enabled: true, hour, minute };
+      const result = await applyReminderSchedule(next);
+      setPickerVisible(false);
+      if (!result.ok) {
+        // Nothing was saved, so the card keeps showing what is really scheduled.
+        setPermissionError(REMINDER_SCHEDULE_ERROR);
+        return;
+      }
+      setPermissionError(null);
+      await saveReminderSettings(next);
+      setReminderSettings(next);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
-    setPermissionError(null);
-    await saveReminderSettings(next);
-    setReminderSettings(next);
+  }
+
+  // Cancel, Android Back and a tap outside the picker do nothing while saving,
+  // so the picker can't close on "Cancel" and then save the time anyway.
+  function handleCancelTime() {
+    if (savingRef.current) return;
+    setPickerVisible(false);
   }
 
   return (
@@ -152,7 +172,8 @@ export default function ReminderScreen() {
         initialHour={reminderSettings.hour}
         initialMinute={reminderSettings.minute}
         onConfirm={handleConfirmTime}
-        onCancel={() => setPickerVisible(false)}
+        onCancel={handleCancelTime}
+        saving={saving}
       />
     </View>
   );

@@ -21,7 +21,14 @@ import {
 } from 'react-native';
 
 import { text } from '../features/home/styles';
-import { loopCopies, middleRow, recenterRow, wrapIndex } from './wheelLoop';
+import {
+  loopCopies,
+  middleRow,
+  nextOpenState,
+  recenterRow,
+  wrapIndex,
+  type PickerOpenState,
+} from './wheelLoop';
 import { MIST_BACKGROUND, ScreenBackdrop } from '../features/profile/ScreenBackdrop';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 
@@ -244,12 +251,15 @@ export function TimePickerModal({
   initialMinute,
   onConfirm,
   onCancel,
+  saving = false,
 }: {
   visible: boolean;
   initialHour: number | null;
   initialMinute: number | null;
   onConfirm: (hour: number, minute: number) => void;
   onCancel: () => void;
+  /** While true, Confirm ignores taps (it still reads "Confirm", no visible change). */
+  saving?: boolean;
 }) {
   const hourRef = useRef<WheelColumnHandle<number>>(null);
   const minuteRef = useRef<WheelColumnHandle<number>>(null);
@@ -259,21 +269,24 @@ export function TimePickerModal({
     initialHour !== null ? to12Hour(initialHour) : { hour12: 8, period: 'AM' as Period };
   const initialMin = initialMinute ?? 0;
 
-  // Modal's children stay mounted across open/close (parent just toggles
-  // `visible`), so the wheels need to be repositioned on every open, not
-  // just first mount — same lesson as the previous pill picker's identical
-  // useEffect (see PROGRESS.md). Positioning itself is handled by each
-  // WheelColumn's `contentOffset` (read once at mount, see its comment) —
-  // this token just forces a fresh mount every time the modal opens (or
-  // the saved time changes while open), so that initial read happens
-  // again with the current value instead of a stale first-ever one.
-  // useLayoutEffect so the remount + no-animation jump happens before
-  // paint, avoiding a one-frame flash at the wheels' previous position.
-  const [openToken, setOpenToken] = useState(0);
-  useLayoutEffect(() => {
-    if (!visible) return;
-    setOpenToken((t) => t + 1);
-  }, [visible, initialHour, initialMinute]);
+  // The wheels must open on the saved time every time. Each WheelColumn reads
+  // its position once, when it is built (see its `initialValue` comment), so
+  // the keys below give a fresh build on every open and whenever the saved
+  // time changes while open. Modal already drops its children once hidden
+  // (Android at once, iOS/web after the fade), but a quick reopen during the
+  // iOS/web fade would otherwise keep the old wheels; the open count covers
+  // that. The count is updated during render (React's "adjust state when a
+  // prop changes" pattern): React re-renders this component straight away,
+  // before building any children, so each open builds the wheels once. (It
+  // used to be bumped in a useLayoutEffect, which built them, threw them
+  // away and built them again before the first frame.)
+  const [openState, setOpenState] = useState<PickerOpenState>(() => ({
+    visible,
+    opens: visible ? 1 : 0,
+  }));
+  const nextOpen = nextOpenState(openState, visible);
+  if (nextOpen !== openState) setOpenState(nextOpen);
+  const wheelKey = `${nextOpen.opens}-${initialHour}-${initialMinute}`;
 
   function handleConfirm() {
     const hour12 = hourRef.current?.getCurrentValue() ?? 8;
@@ -303,7 +316,7 @@ export function TimePickerModal({
 
             <View style={styles.wheelRow}>
               <WheelColumn
-                key={`hour-${openToken}`}
+                key={`hour-${wheelKey}`}
                 ref={hourRef}
                 data={HOURS_12}
                 initialValue={initial12.hour12}
@@ -311,7 +324,7 @@ export function TimePickerModal({
                 loop
               />
               <WheelColumn
-                key={`minute-${openToken}`}
+                key={`minute-${wheelKey}`}
                 ref={minuteRef}
                 data={MINUTES}
                 initialValue={initialMin}
@@ -319,7 +332,7 @@ export function TimePickerModal({
                 loop
               />
               <WheelColumn
-                key={`period-${openToken}`}
+                key={`period-${wheelKey}`}
                 ref={periodRef}
                 data={PERIOD_ITEMS}
                 initialValue={initial12.period}
@@ -328,7 +341,13 @@ export function TimePickerModal({
             </View>
 
             <View style={styles.actions}>
-              <Pressable onPress={handleConfirm} style={styles.confirmPress}>
+              <Pressable
+                onPress={handleConfirm}
+                disabled={saving}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: saving, busy: saving }}
+                style={styles.confirmPress}
+              >
                 <LinearGradient
                   colors={[colors.inversePrimary, colors.onPrimaryFixedVariant]}
                   start={{ x: 0, y: 0 }}

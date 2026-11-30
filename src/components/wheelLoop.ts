@@ -32,3 +32,17 @@ export function middleRow(index: number, length: number, copies: number): number
 export function recenterRow(row: number, length: number, copies: number): number {
   return middleRow(wrapIndex(row, length), length, copies);
 }
+
+// Counts the picker's opens, so its wheels get a new key (a fresh build at the
+// saved time) on every open. Updated during render, not in an effect, so each
+// open builds the wheels once instead of building them and then rebuilding.
+// Returns `prev` itself when nothing changed, so the caller can tell.
+export interface PickerOpenState {
+  visible: boolean;
+  opens: number;
+}
+
+export function nextOpenState(prev: PickerOpenState, visible: boolean): PickerOpenState {
+  if (visible === prev.visible) return prev;
+  return { visible, opens: visible ? prev.opens + 1 : prev.opens };
+}
