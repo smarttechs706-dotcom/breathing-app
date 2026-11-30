@@ -5471,3 +5471,42 @@ icons and API privacy page in the next build round.
   installed dev and preview apps still show "Breathease" and the old icon).
   API repo: privacy and callback pages renamed on branch chore/rename-relief,
   not yet committed or deployed.
+
+## Rotating daily reminder: 30-day batch of one-off notifications (2026-11-30, branch feat/voice-guidance)
+
+- src/utils/reminders.ts: REMINDER_MESSAGES (the 10 texts, the only copy).
+  A repeating trigger carries one fixed text, so the reminder is now 30
+  one-off DATE notifications at the chosen time, title "Relief", channel
+  reminder-v2 ("Daily reminder"), ids `daily-reminder-<batch>-<YYYY-MM-DD>-<HHMM>`.
+  Starts today if the time is still ahead, else tomorrow; dates built from
+  calendar fields so the clock time holds across DST.
+- Rotation: random text per day, never the same as the day before or after.
+  New key breathe_reminder_batch_v1 remembers each day's text (pruned to
+  yesterday onwards), so a refresh keeps the days already planned and the day
+  after a refresh never repeats the one before.
+- Refresh: cold start (after the channel setup) and every AppState 'active'
+  (app/_layout.tsx) call refreshReminderBatch, which does nothing when a
+  full batch at the saved time is already scheduled (exactly 30, one per day
+  for the next 30 days, time encoded in the id `...-YYYY-MM-DD-HHMM`), so in
+  practice it rebuilds at most once a day, after a reminder has fired.
+  Calls landing together share one run. Settings/onboarding changes always
+  rebuild via applyReminderSchedule. Calls are queued one at a time; a
+  refresh uses the last applied settings, so it can't undo a time change that
+  the screen has not saved yet. No cancelAllScheduledNotificationsAsync
+  anywhere in reminders.ts.
+- Order (option A, keeps F-05): schedule the whole new batch, then cancel
+  every other daily-reminder-* (and the old single DAILY reminder). A
+  schedule failure removes the partial new batch, old untouched, {ok:false}.
+  If the first old cancel fails, the new batch is removed again, {ok:false}.
+  If cancelling fails after some old ones are gone, the complete new batch is
+  kept ({ok:true}, never fewer reminders than before) and the next refresh
+  removes the leftovers. Off / Delete my data cancel only reminders; other
+  notifications (future weekly recap) are untouched.
+- Trade-off: if the app is not opened for 30 days, reminders stop after the
+  last scheduled day. iOS allows 64 pending notifications, 30 fits; iOS not
+  tested on a device.
+- Tests: tests/reminder/reminderBatch.test.cjs (rotation incl. 120 days of
+  refreshes and a time change, refresh without duplicates, 8:00 -> 9:00,
+  reminder off, the three failure paths); reminderText.test.cjs updated.
+- Next: on-device check on the dev build (enable, change time, background /
+  foreground, see 30 pending and a different text next day). Not committed.

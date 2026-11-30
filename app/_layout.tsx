@@ -11,7 +11,7 @@ import {
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { getApiBaseUrl } from '../src/api/client';
@@ -20,7 +20,11 @@ import { clearBreathTracks } from '../src/features/session/audio/trackFiles';
 import { ActiveSessionProvider } from '../src/state/ActiveSessionContext';
 import { colors, fontFamilies } from '../src/theme/tokens';
 import { removeLegacyIdentity } from '../src/utils/legacyCleanup';
-import { initNotificationChannel, initNotificationHandler } from '../src/utils/reminders';
+import {
+  initNotificationChannel,
+  initNotificationHandler,
+  refreshReminderBatch,
+} from '../src/utils/reminders';
 
 // Shows the thrown message (e.g. a missing/placeholder API URL in a release
 // build) on screen instead of the app just closing.
@@ -86,10 +90,19 @@ export default function RootLayout() {
 
   useEffect(() => {
     initNotificationHandler();
-    initNotificationChannel();
+    // The channel must exist before the reminder batch is (re)scheduled on it.
+    // Every cold start tops the 30-day batch back up, and moves installs that
+    // still have the old single DAILY reminder onto the batch.
+    void initNotificationChannel().then(refreshReminderBatch);
     void removeLegacyIdentity();
     // Voice tracks left from a crash or a killed app (never throws).
     clearBreathTracks();
+
+    // ...and so does every return to the foreground.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshReminderBatch();
+    });
+    return () => sub.remove();
   }, []);
 
   // A font that fails to load must not leave the app on a blank screen: with

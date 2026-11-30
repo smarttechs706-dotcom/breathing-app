@@ -73,7 +73,7 @@ export async function deleteMyData(userId?: string | null): Promise<DeleteResult
 
   // Cancel the scheduled reminder first. applyReminderSchedule never throws --
   // it returns { ok: false } -- so the result must be checked, otherwise a
-  // failed cancel would leave the OS firing "Time to breathe" after the app
+  // failed cancel would leave the OS firing daily reminders after the app
   // reports everything deleted.
   let reminderCancelled = false;
   try {
