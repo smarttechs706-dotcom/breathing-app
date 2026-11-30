@@ -5537,3 +5537,20 @@ icons and API privacy page in the next build round.
   "Confirm" and the guards, ok-before-save order); timePicker.test.cjs keys
   updated.
 - Next: on-device check, then commit after approval.
+
+## Voice clips regenerated on the paid Azure tier (2026-11-30, branch feat/voice-guidance)
+
+- The Azure Speech resource moved to the Standard (paid) tier. The 44 clips
+  were regenerated with scripts/generate-voice-clips.mjs: same voice
+  (en-US-CoraMultilingualNeural), region eastus, rate -15%, format
+  riff-22050hz-16bit-mono-pcm, text from voiceScript.ts. Billable characters
+  3,824 (about $0.06 at $15 per 1M).
+- Imported with --tier paid: assets/audio/voice/SOURCE.json now says
+  "tier": "paid"; npm run check:voice-release passes.
+- Lengths after trimming match the free-test clips to the millisecond except
+  rest-10 (45 ms shorter, 1532 ms). cue-hold and cue-rest came out
+  byte-identical, so 42 WAVs changed. The four short-phase notes (in-02,
+  hold-01, out-02, rest-01 fall back to the cue) are unchanged.
+- The key was typed by the user in their own PowerShell window (Read-Host
+  -AsSecureString into AZURE_SPEECH_KEY, removed afterwards). No key is stored
+  in any file or in this repo.
